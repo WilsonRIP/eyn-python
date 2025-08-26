@@ -306,20 +306,21 @@ def dl_yt(
 @dl_app.command("ig")
 def dl_ig(
     url: str = typer.Argument(..., help="Instagram video URL."),
-    out: Path = typer.Option(Path.cwd() / "out.mp4", "--out", "-o", help="Output file."),
+    out: Path = typer.Option(user_downloads_dir() / "instagram_video.mp4", "--out", "-o", help="Output file or directory."),
+    auto_convert_vp9: bool = typer.Option(True, "--convert-vp9/--no-convert-vp9", help="Automatically convert VP9 videos to H.264 for better compatibility."),
 ) -> None:
     """
-    Download a video from Instagram.
+    Download a video from Instagram with automatic VP9 to H.264 conversion.
     """
     import asyncio
     console().print(f"[blue]Downloading Instagram video...[/blue]")
-    asyncio.run(download_instagram_video(url, out))
+    asyncio.run(download_instagram_video(url, out, auto_convert_vp9))
     console().print(f"[green]✓ Video saved to {out}[/green]")
 
 @dl_app.command("tt")
 def dl_tt(
     url: str = typer.Argument(..., help="TikTok video URL."),
-    out: Path = typer.Option(Path.cwd() / "out.mp4", "--out", "-o", help="Output file."),
+    out: Path = typer.Option(user_downloads_dir() / "tiktok_video.mp4", "--out", "-o", help="Output file or directory."),
 ) -> None:
     """
     Download a video from TikTok.
@@ -329,28 +330,8 @@ def dl_tt(
     asyncio.run(download_tiktok_video(url, out))
     console().print(f"[green]✓ Video saved to {out}[/green]")
 
-# Convenience alias: `eyn dl URL`
-@dl_app.callback(invoke_without_command=True)
-def dl_default(
-    ctx: typer.Context,
-    url: Optional[str] = typer.Argument(None, help="YouTube video/playlist URL."),
-    out: Path = typer.Option(Path.cwd() / "out", "--out", "-o", help="Output directory."),
-    format: str = typer.Option(
-        DownloadSettings().format,
-        "--format",
-        "-f",
-        help="yt-dlp format selector.",
-    ),
-    playlist: bool = typer.Option(False, "--playlist", help="Treat URL as playlist."),
-    metadata: bool = typer.Option(True, "--metadata/--no-metadata", help="Embed metadata."),
-    thumbnail: bool = typer.Option(True, "--thumbnail/--no-thumbnail", help="Embed thumbnail."),
-    fragments: int = typer.Option(8, "--fragments", help="Concurrent fragment downloads."),
-) -> None:
-    if ctx.invoked_subcommand is None:
-        if not url:
-            typer.echo(ctx.get_help())
-            raise typer.Exit(0)
-        dl_yt(url, out, format, playlist, metadata, thumbnail, fragments)
+# Note: Removed callback to avoid conflicts with subcommands
+# Users should use explicit commands: eyn dl yt <url>, eyn dl ig <url>, eyn dl tt <url>
 
 # ---- Convert ----------------------------------------------------------------
 

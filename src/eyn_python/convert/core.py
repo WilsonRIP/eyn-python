@@ -249,6 +249,43 @@ def plan_conversions(src: Path, settings: ConvertSettings) -> list[ConvertJob]:
 
 
 # ---- Execution
+def convert_single(
+    src: Path,
+    dst: Path,
+    settings: ConvertSettings,
+    *,
+    smart_copy: bool = True,
+    dry_run: bool = False,
+    skip_if_up_to_date: bool = True,
+) -> bool:
+    """
+    Convert a single file.
+    
+    Parameters
+    ----------
+    src:
+        Source file path
+    dst:
+        Destination file path
+    settings:
+        Conversion settings
+    smart_copy:
+        If True, uses ffprobe to attempt stream copy when container/codec compatible.
+    dry_run:
+        If True, only logs planned commands without running them.
+    skip_if_up_to_date:
+        If True, skip when destination exists, is non-empty, and not older than source.
+        
+    Returns
+    -------
+    bool:
+        True if conversion successful, False otherwise
+    """
+    job = ConvertJob(src=src, dst=dst, settings=settings)
+    _, success = _run_one(job, smart_copy=smart_copy, dry_run=dry_run, skip_if_up_to_date=skip_if_up_to_date)
+    return success
+
+
 def _run_one(job: ConvertJob, *, smart_copy: bool, dry_run: bool, skip_if_up_to_date: bool) -> tuple[ConvertJob, bool]:
     """
     Run a single conversion. Returns (job, success).
