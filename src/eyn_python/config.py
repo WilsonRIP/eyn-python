@@ -29,4 +29,15 @@ class ConvertSettings(BaseModel):
     output_dir: Path | None = None
     video: ConvertVideoSettings = Field(default_factory=ConvertVideoSettings)
 
+class AISettings(BaseModel):
+    """AI model configuration settings."""
+    api_key: str = Field(
+        default="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDVlNjllMDgtN2U3ZS00NzYxLTk5MTYtZTIyMmEwNTYwODVlIiwidHlwZSI6ImFwaV90b2tlbiJ9.WVM1RLSNAmEN0cTcmIF6I86COlus5B4abY1f6YIHRuQ",
+        description="Eden AI API key for AI services"
+    )
+    default_provider: str = Field(default="picsart", description="Default AI provider for background removal")
+    timeout: int = Field(default=30, description="API request timeout in seconds")
+    max_retries: int = Field(default=3, description="Maximum number of retry attempts")
+    save_results_locally: bool = Field(default=True, description="Save AI processing results to local files")
+
 

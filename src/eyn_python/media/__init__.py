@@ -26,6 +26,15 @@ from .ocr import (
     get_tesseract_languages,
     preprocess_image_for_ocr,
 )
+from .ai_models import (
+    AIBackgroundRemoval,
+    AIBackgroundRemovalResult,
+    AIModelManager,
+    AIProvider,
+    create_ai_manager,
+    get_default_ai_manager,
+)
+from .gui import show_background_removal_gui
 
 __all__ = [
     "ffprobe_json",
@@ -52,6 +61,15 @@ __all__ = [
     "ocr_image_detailed",
     "get_tesseract_languages",
     "preprocess_image_for_ocr",
+    # AI Models
+    "AIBackgroundRemoval",
+    "AIBackgroundRemovalResult",
+    "AIModelManager",
+    "AIProvider",
+    "create_ai_manager",
+    "get_default_ai_manager",
+    # GUI
+    "show_background_removal_gui",
 ]
 
 

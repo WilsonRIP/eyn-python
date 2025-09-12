@@ -35,8 +35,10 @@ src/eyn_python/download/progress.py
 src/eyn_python/download/tiktok.py
 src/eyn_python/download/youtube.py
 src/eyn_python/media/__init__.py
+src/eyn_python/media/ai_models.py
 src/eyn_python/media/audio.py
 src/eyn_python/media/ffprobe.py
+src/eyn_python/media/gui.py
 src/eyn_python/media/image.py
 src/eyn_python/media/ocr.py
 src/eyn_python/media/pdf_tools.py

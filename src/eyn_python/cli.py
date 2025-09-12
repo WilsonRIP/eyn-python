@@ -695,6 +695,180 @@ def ocr_langs_cmd() -> None:
         raise typer.Exit(1)
 
 
+# ---- AI Features -------------------------------------------------------------
+
+@app.command("ai-bg-remove")
+def ai_bg_remove_cmd(
+    image_url: Optional[str] = typer.Argument(None, help="URL of the image to remove background from."),
+    provider: str = typer.Option("picsart", "--provider", "-p", help="AI provider to use (picsart, remove_bg, clipdrop)."),
+    api_key: Optional[str] = typer.Option(None, "--api-key", help="Eden AI API key (uses default if not provided)."),
+    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Save result to local file."),
+    gui: bool = typer.Option(False, "--gui", help="Open graphical interface for image upload and URL input."),
+) -> None:
+    """Remove background from an image using AI."""
+    try:
+        from eyn_python.media import get_default_ai_manager, create_ai_manager, show_background_removal_gui
+        
+        # If GUI mode is requested, show the GUI interface
+        if gui:
+            console().print("[blue]Opening graphical interface...[/blue]")
+            
+            def process_callback(image_source: str, selected_provider: str, output_path: str):
+                """Callback function for GUI processing."""
+                try:
+                    # Use provided API key or default
+                    if api_key:
+                        ai_manager = create_ai_manager(api_key)
+                    else:
+                        ai_manager = get_default_ai_manager()
+                    
+                    console().print(f"[blue]Processing image with {selected_provider}...[/blue]")
+                    console().print(f"[dim]Image source: {image_source}[/dim]")
+                    
+                    # Process based on source type
+                    if image_source.startswith(('http://', 'https://')):
+                        # URL source
+                        result = ai_manager.background_removal.remove_background_from_url(image_source, selected_provider)
+                    else:
+                        # File source - process local file
+                        console().print("[blue]Processing local file...[/blue]")
+                        result = ai_manager.background_removal.remove_background_from_file(image_source, selected_provider)
+                    
+                    if result.success:
+                        console().print(f"[green]✓ Background removal successful![/green]")
+                        console().print(f"[blue]Result URL:[/blue] {result.image_url}")
+                        
+                        # Download and save the result
+                        import requests
+                        response = requests.get(result.image_url)
+                        if response.status_code == 200:
+                            Path(output_path).write_bytes(response.content)
+                            console().print(f"[green]✓ Saved to: {output_path}[/green]")
+                        else:
+                            console().print(f"[yellow]Warning: Could not save to {output_path}[/yellow]")
+                    else:
+                        console().print(f"[red]✗ Background removal failed:[/red] {result.error_message}")
+                        
+                except Exception as e:
+                    console().print(f"[red]Error:[/red] {e}")
+            
+            # Show the GUI
+            show_background_removal_gui(process_callback)
+            return
+        
+        # Command line mode - require image_url
+        if not image_url:
+            console().print("[red]Error:[/red] Image URL is required when not using GUI mode")
+            console().print("[dim]Use --gui to open the graphical interface[/dim]")
+            raise typer.Exit(1)
+        
+        # Use provided API key or default
+        if api_key:
+            ai_manager = create_ai_manager(api_key)
+        else:
+            ai_manager = get_default_ai_manager()
+        
+        console().print(f"[blue]Processing image with {provider}...[/blue]")
+        console().print(f"[dim]Image URL: {image_url}[/dim]")
+        
+        result = ai_manager.background_removal.remove_background_from_url(image_url, provider)
+        
+        if result.success:
+            console().print(f"[green]✓ Background removal successful![/green]")
+            console().print(f"[blue]Result URL:[/blue] {result.image_url}")
+            
+            if output:
+                # Download the result image
+                import requests
+                response = requests.get(result.image_url)
+                if response.status_code == 200:
+                    output.write_bytes(response.content)
+                    console().print(f"[green]✓ Saved to: {output}[/green]")
+                else:
+                    console().print(f"[yellow]Warning: Could not save to {output}[/yellow]")
+        else:
+            console().print(f"[red]✗ Background removal failed:[/red] {result.error_message}")
+            raise typer.Exit(1)
+            
+    except Exception as e:
+        console().print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(1)
+
+
+@app.command("ai-models")
+def ai_models_cmd(
+    provider: Optional[str] = typer.Option(None, "--provider", "-p", help="Show info for specific provider."),
+    api_key: Optional[str] = typer.Option(None, "--api-key", help="Eden AI API key (uses default if not provided)."),
+) -> None:
+    """List available AI models and providers."""
+    try:
+        from eyn_python.media import get_default_ai_manager, create_ai_manager
+        
+        # Use provided API key or default
+        if api_key:
+            ai_manager = create_ai_manager(api_key)
+        else:
+            ai_manager = get_default_ai_manager()
+        
+        if provider:
+            # Show info for specific provider
+            info = ai_manager.get_provider_info(provider)
+            console().print(f"[blue]Provider: {info['name']}[/blue]")
+            console().print(f"[dim]Description: {info['description']}[/dim]")
+            console().print(f"[dim]Supported formats: {', '.join(info['supported_formats'])}[/dim]")
+            console().print(f"[dim]Max file size: {info['max_file_size']}[/dim]")
+        else:
+            # List all available providers
+            providers = ai_manager.get_available_providers()
+            console().print("[blue]Available AI Providers:[/blue]")
+            console().print()
+            
+            for prov in providers:
+                info = ai_manager.get_provider_info(prov)
+                console().print(f"[green]{info['name']}[/green] ({prov})")
+                console().print(f"  [dim]{info['description']}[/dim]")
+                console().print(f"  [dim]Formats: {', '.join(info['supported_formats'])} | Max size: {info['max_file_size']}[/dim]")
+                console().print()
+                
+    except Exception as e:
+        console().print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(1)
+
+
+@app.command("ai-test")
+def ai_test_cmd(
+    api_key: Optional[str] = typer.Option(None, "--api-key", help="Eden AI API key to test."),
+) -> None:
+    """Test AI API connection and functionality."""
+    try:
+        from eyn_python.media import get_default_ai_manager, create_ai_manager
+        
+        # Use provided API key or default
+        if api_key:
+            ai_manager = create_ai_manager(api_key)
+            console().print(f"[blue]Testing with provided API key...[/blue]")
+        else:
+            ai_manager = get_default_ai_manager()
+            console().print(f"[blue]Testing with default API key...[/blue]")
+        
+        # Test with a sample image URL
+        test_url = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=500&fit=crop"
+        console().print(f"[dim]Testing with sample image: {test_url}[/dim]")
+        
+        result = ai_manager.background_removal.remove_background_from_url(test_url, "picsart")
+        
+        if result.success:
+            console().print(f"[green]✓ AI API test successful![/green]")
+            console().print(f"[blue]Result URL:[/blue] {result.image_url}")
+        else:
+            console().print(f"[red]✗ AI API test failed:[/red] {result.error_message}")
+            raise typer.Exit(1)
+            
+    except Exception as e:
+        console().print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(1)
+
+
 # ---- API Testing -------------------------------------------------------------
 
 api_app = typer.Typer(help="REST API testing and interaction.")
