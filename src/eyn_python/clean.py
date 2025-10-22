@@ -1,3 +1,20 @@
+"""
+File cleaning utilities for removing temporary and build artifacts.
+
+This module provides functionality to:
+- Find and remove common temporary files (__pycache__, *.pyc, etc.)
+- Clean build artifacts and IDE files
+- Remove empty directories
+- Support dry-run mode for safe preview
+- Customize patterns and exclusions
+
+Examples:
+    >>> from eyn_python.clean import clean, CleanSettings
+    >>> settings = CleanSettings(apply=False)  # Dry-run
+    >>> result = clean(Path("."), settings)
+    >>> print(f"Found {result['count']} files to clean")
+"""
+
 from __future__ import annotations
 
 import fnmatch
@@ -37,6 +54,16 @@ DEFAULT_EXCLUDES: list[str] = [
 
 @dataclass(slots=True)
 class CleanSettings:
+    """
+    Configuration for file cleaning operations.
+
+    Attributes:
+        patterns: File/directory patterns to match for removal
+        exclude: Patterns to exclude from removal (e.g., .git/)
+        include_hidden: Whether to include hidden files/directories
+        remove_empty_dirs: Whether to remove empty directories after cleanup
+        apply: If False, run in dry-run mode without deleting anything
+    """
     patterns: list[str] = field(default_factory=lambda: DEFAULT_PATTERNS.copy())
     exclude: list[str] = field(default_factory=lambda: DEFAULT_EXCLUDES.copy())
     include_hidden: bool = False
@@ -147,6 +174,27 @@ def remove_empty_directories(root: Path, excludes: Sequence[str]) -> list[Path]:
 
 
 def clean(root: Path, settings: CleanSettings) -> dict:
+    """
+    Clean temporary and build files from a directory tree.
+
+    Args:
+        root: Root directory to clean
+        settings: Cleaning configuration
+
+    Returns:
+        Dictionary with results:
+            - root: Root directory path
+            - count: Number of files/dirs found
+            - bytes: Total size in bytes
+            - removed: Number actually removed (0 if dry-run)
+            - removed_empty: Number of empty dirs removed
+            - paths: List of paths found/removed
+
+    Examples:
+        >>> settings = CleanSettings(apply=True)
+        >>> result = clean(Path("."), settings)
+        >>> print(f"Removed {result['removed']} items")
+    """
     matches, total_size = find_junk(root, settings)
     result = {
         "root": str(root),

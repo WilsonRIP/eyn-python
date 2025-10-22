@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from eyn_python.logging import get_logger
+from eyn_python.config import AISettings
 
 logger = get_logger(__name__)
 
@@ -303,10 +304,16 @@ def create_ai_manager(api_key: str) -> AIModelManager:
     return AIModelManager(config)
 
 
-# Default API key (you should replace this with your actual key)
-DEFAULT_API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDVlNjllMDgtN2U3ZS00NzYxLTk5MTYtZTIyMmEwNTYwODVlIiwidHlwZSI6ImFwaV90b2tlbiJ9.WVM1RLSNAmEN0cTcmIF6I86COlus5B4abY1f6YIHRuQ"
-
-
 def get_default_ai_manager() -> AIModelManager:
-    """Get a default AI manager instance with the provided API key."""
-    return create_ai_manager(DEFAULT_API_KEY)
+    """
+    Get a default AI manager instance using configuration from environment variables.
+
+    Raises:
+        ValueError: If EDEN_AI_API_KEY is not set in environment
+
+    Returns:
+        Configured AIModelManager instance
+    """
+    settings = AISettings()
+    settings.validate_api_key()
+    return create_ai_manager(settings.api_key)

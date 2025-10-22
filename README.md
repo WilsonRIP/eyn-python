@@ -14,6 +14,35 @@ A typed, modular toolkit with:
 pip install -e .
 ```
 
+## Configuration
+
+### Environment Variables
+
+EYN Python uses environment variables for sensitive configuration like API keys. Create a `.env` file in the project root:
+
+```bash
+# Copy the example environment file
+cp .env.example .env
+```
+
+Then edit `.env` and add your API keys:
+
+```bash
+# Eden AI Configuration (required for AI features)
+EDEN_AI_API_KEY=your_eden_ai_api_key_here
+
+# Default AI Provider (options: picsart, remove.bg, clipdrop, photoroom)
+EDEN_AI_DEFAULT_PROVIDER=picsart
+
+# API Configuration
+EDEN_AI_TIMEOUT=30
+EDEN_AI_MAX_RETRIES=3
+```
+
+**Get your Eden AI API key**: [https://app.edenai.run/admin/account/settings](https://app.edenai.run/admin/account/settings)
+
+**Note**: AI features (like `eyn ai-bg-remove`) require a valid API key. Other features work without configuration.
+
 ## Usage
 
 - Download a single video quickly (alias):
